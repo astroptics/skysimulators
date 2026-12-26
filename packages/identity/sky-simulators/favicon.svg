@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="16" height="16">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="19" y1="18" x2="88" y2="114">
+      <stop offset="0" stop-color="#7da1c8" stop-opacity="0.78" />
+      <stop offset="0.25" stop-color="#b6ceeb" stop-opacity="1" />
+      <stop offset="0.55" stop-color="#f2f7ff" stop-opacity="1" />
+      <stop offset="0.85" stop-color="#dfecff" stop-opacity="1" />
+      <stop offset="1" stop-color="#7394bf" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="8" y1="82" x2="118" y2="98">
+      <stop offset="0" stop-color="#6d91bc" stop-opacity="0.73" />
+      <stop offset="0.33" stop-color="#bbd8f3" stop-opacity="1" />
+      <stop offset="0.65" stop-color="#f0f5ff" stop-opacity="1" />
+      <stop offset="0.84" stop-color="#fff4da" stop-opacity="1" />
+      <stop offset="1" stop-color="#c1d6ee" stop-opacity="1" />
+    </linearGradient>
+    <radialGradient id="star" gradientUnits="userSpaceOnUse" cx="68" cy="46" r="42">
+      <stop offset="0" stop-color="#fffffd" stop-opacity="1" />
+      <stop offset="0.44" stop-color="#fff9e7" stop-opacity="1" />
+      <stop offset="1" stop-color="#c0d6f7" stop-opacity="1" />
+    </radialGradient>
+    <linearGradient id="time" gradientUnits="userSpaceOnUse" x1="58" y1="80" x2="88" y2="108">
+      <stop offset="0" stop-color="#bcd9ff" stop-opacity="1" />
+      <stop offset="0.52" stop-color="#f3f7ff" stop-opacity="1" />
+      <stop offset="1" stop-color="#ffdfa8" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+  <g stroke="#50759b" stroke-width="3.2" stroke-linejoin="round">
+    <path d="M13 52V35Q13 23 25 23H39M89 23H103Q115 23 115 35V52" fill="none" stroke="url(#edge)" stroke-linejoin="round" stroke-linecap="round" stroke-width="9" opacity="1" />
+    <path d="M10 99Q64 70 118 99" fill="none" stroke="url(#arc)" stroke-linejoin="round" stroke-linecap="round" stroke-width="9" opacity="1" />
+    <circle cx="87" cy="87" r="12" fill="url(#time)" opacity="1" />
+    <path fill="url(#star)" d="M0 -25C5.94 -6.75 5.94 -6.75 22 0C5.94 6.75 5.94 6.75 0 25C-5.94 6.75 -5.94 6.75 -22 0C-5.94 -6.75 -5.94 -6.75 0 -25Z" transform="translate(64 48)" />
+  </g>
+</svg>

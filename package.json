@@ -1,0 +1,16 @@
+{
+  "name": "skysimulators",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -B tools/suite.py dev",
+    "build": "python3 -B tools/suite.py build",
+    "preview": "python3 -B tools/suite.py preview",
+    "test": "python3 -B tools/suite_checks.py",
+    "test:full": "python3 -B tools/suite_checks.py --full",
+    "build:native": "python3 -B tools/suite_checks.py --native"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2"
+  }
+}

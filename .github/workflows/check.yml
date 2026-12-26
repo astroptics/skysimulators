@@ -1,0 +1,41 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: emscripten-core/setup-emsdk@667eb33f24e84e7f362c16d8d7fff0629a73e15e # v15
+        with:
+          version: 4.0.22
+      - run: npm ci
+      - name: Verify the committed native inputs first
+        run: python3 -B apps/meteorshower/tools/build_record.py
+      - name: Verify the suite, homepage and viewer with software WebGL
+        env:
+          CHROME_SWIFTSHADER: '1'
+        run: |
+          npm test
+          python3 -B apps/meteorshower/tools/check.py --rebuild --browser release
+          python3 -B tools/check_mounts.py
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+      - name: Reproduce both release packages
+        run: |
+          python3 -B apps/home/tools/package_site.py build "$RUNNER_TEMP/home"
+          python3 -B apps/home/tools/package_site.py verify "$RUNNER_TEMP/home"
+          python3 -B apps/meteorshower/tools/package-site.py --output "$RUNNER_TEMP/meteor" --source-url "https://example.invalid/tree/$(git rev-parse HEAD)"
+          git diff --exit-code

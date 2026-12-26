@@ -1,0 +1,41 @@
+// Run only in the disposable copy created by check_mounts.py.
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { openViewerSession } from '../apps/meteorshower/tools/browser/session.mjs';
+
+assert(!existsSync('.git') && process.env.SKY_EDIT_FIXTURE === process.cwd());
+const session = await openViewerSession(new URL(process.argv[2]));
+const { site, evaluate, waitFor, send, appReady } = session;
+const saved = new Map();
+
+function edit(name, update) {
+  const original = readFileSync(name, 'utf8');
+  if (!saved.has(name)) saved.set(name, original);
+  writeFileSync(name, update(original));
+}
+
+try {
+  await send('Page.enable');
+  await send('Page.navigate', {url: site.href + '?local=1#home'});
+  await waitFor('!!document.querySelector("#language")');
+  edit('apps/home/home/index.html', text => text.replace('<body>', '<body data-test="template">'));
+  await waitFor('document.body?.dataset.test === "template"');
+  edit('apps/home/home/home.css', text => text + '\n:root { --test-property: 902; }');
+  await waitFor('getComputedStyle(document.documentElement).getPropertyValue("--test-property").trim() === "902"');
+  assert.equal(await evaluate('location.search + location.hash'), '?local=1#home');
+  const template = 'apps/home/home/about.json';
+  edit(template, () => '{');
+  await waitFor('!!document.querySelector("pre")');
+  writeFileSync(template, saved.get(template));
+  await waitFor('!!document.querySelector("#language")');
+  await send('Page.navigate', {url: new URL('meteorshower/?local=2#shower=leonids-2001', site).href});
+  await waitFor(appReady);
+  edit('apps/meteorshower/site/app.js', text => text + '\nwindow.reloadedApp = true;');
+  await waitFor('window.reloadedApp === true');
+  await waitFor(appReady);
+  assert(await evaluate('location.search === "?local=2" && location.hash.includes("leonids-2001")'));
+  console.log('Template, style, broken input, repair and viewer reload preserved routes.');
+} finally {
+  for (const [name, data] of saved) writeFileSync(name, data);
+  await session.close();
+}

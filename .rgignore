@@ -1,0 +1,3 @@
+# Current instructions live outside terminal work records.
+/docs/work/completed/*.md
+!/docs/work/completed/README.md

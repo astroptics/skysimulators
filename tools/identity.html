@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Sky Simulators · Identity review</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0 auto; padding: clamp(12px,3vw,48px); max-width: 1480px;
+    background: #090c11; color: #eff2f6; font: 15px/1.4 system-ui, sans-serif; color-scheme: dark }
+  header,nav,.sample,.header,.tabs,code,label { display:flex; align-items:center }
+  header,nav { flex-wrap:wrap; gap: 12px }
+  header { justify-content:space-between; margin-bottom: 26px }
+  h1,h2,p { margin:0 }
+  h1 { font-size: clamp(24px, 3vw, 34px); letter-spacing:-.045em }
+  h2 { font-size: clamp(17px, 1.55vw, 22px); letter-spacing:-.035em; line-height:1.1; margin:7px 0 12px; overflow-wrap:anywhere }
+  p,small { color:#acb6c5 }
+  p { margin-top: 3px; font-size:14px }
+  small { text-transform:uppercase; letter-spacing:.1em; font-size:11px }
+  label,select { cursor:pointer; font:inherit; font-size:14px }
+  label { gap:6px; min-height:36px }
+  input { accent-color:#a9cabe; width:16px; height:16px; margin:0 }
+  select { border:1px solid #363d48; background:#171b21; padding:7px; border-radius:8px }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr)); gap:16px }
+  article { border:1px solid #252b33; border-radius:20px; background:#101416; overflow:hidden }
+  .sample { gap:clamp(10px,1.8vw,24px); padding:18px }
+  .sample > div { min-width:0 }
+  code { color:var(--accent); gap:9px; font-size:14px }
+  code::before { content:''; background:currentColor; width:34px; height:13px; border-radius:3px }
+  .header,.tabs,.touch { border-top:1px solid #252b33; padding:0 22px; gap:11px; min-height:62px }
+  .tabs { gap:20px; background:#0c0f14 }
+  .tabs small { margin-right:auto }
+  .touch { display:none; padding:18px; text-align:center }
+  .word { height:14px; min-width:0; object-fit:contain }
+  .word:lang(zh) { height:18px }
+  .logo { flex:none; width:var(--size,28px); height:var(--size,28px) }
+  body:has(option[value="26"]:checked) { --size:26px }
+  body:has(option[value="36"]:checked) { --size:36px }
+  body:has(#touch:checked) .touch { display:block }
+  body:has(#light:checked) :is(.tabs,.header,.touch,.sample) { background:#e0eaf4; color:#101416 }
+  body:has(#light:checked) small { color:#454e58 }
+  body:has(#light:checked) code { color:#101416 }
+  body:has(#light:checked) code::before { background:var(--accent); outline:1px solid #12171e42 }
+  body:has(#light:checked) .header { background:linear-gradient(120deg,#638bc0,#fff4c9) }
+  body:has(#light:checked) .header img { filter:drop-shadow(0 0 1.2px #000) drop-shadow(0 1px 2px #000b) }
+  body:has(#zh:checked) article [lang="en"], body:not(:has(#zh:checked)) article [lang="zh-CN"] { display:none }
+  @media(max-width:355px) { .sample { padding-inline:8px } .header { padding-inline:12px } }
+</style>
+<header>
+  <div><h1>Sky Simulators</h1><p>Identity review · v1 &nbsp; / &nbsp; View at 100% for actual sizes</p></div>
+  <nav aria-label="Preview settings">
+    <label>Header <select><option value="26">26 px</option><option selected value="28">28 px</option><option value="36">36 px</option></select></label>
+    <label><input id="zh" type="checkbox"><span lang="zh-CN">中文</span></label>
+    <label><input id="light" type="checkbox">Light</label>
+    <label><input id="touch" type="checkbox">180 px</label>
+  </nav>
+</header>
+<main>
+<!-- specimens -->
+</main>
+</html>

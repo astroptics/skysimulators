@@ -1,0 +1,17 @@
+.build/
+dist/
+/site/index.html
+/site/notices.html
+/site/credits.html
+/site/credits.zh-CN.html
+/site/source.html
+/site/styles/base.css
+/site/icons/meteor-shower.svg
+/site/icons/meteor-shower-180.png
+
+# Local comparison viewers mounted by the development server.
+/site/daylight
+/site/sky-[a-z]
+/site/sky-[a-z]2
+/site/sky-[a-z]-study
+/site/performance

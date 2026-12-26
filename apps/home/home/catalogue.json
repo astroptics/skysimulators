@@ -1,0 +1,14 @@
+{
+  "description": {
+    "en": "Explore the night sky in your browser. Replay meteor storms and plan for upcoming showers from anywhere on Earth.",
+    "zh-CN": "在浏览器中探索夜空，重现历史上的流星暴，或选择地球上的任意地点，规划下一次流星雨观测。"
+  },
+  "simulators": [
+    {
+      "slug": "meteorshower",
+      "en": "Relive historic meteor storms or preview the next shower from anywhere on Earth.",
+      "zh-CN": "重现历史上的流星暴，\n从世界各地预览下一场流星雨。"
+    }
+  ],
+  "filing": null
+}
