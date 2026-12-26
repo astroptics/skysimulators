@@ -43,3 +43,9 @@ See the [contributor guide](AGENTS.md), [work guide](docs/work/README.md),
 Preserve the [Meteor software license](apps/meteorshower/LICENSE),
 [asset terms](apps/meteorshower/ASSETS.md) and [home provenance](apps/home/ASSETS.md).
 Review the rights for each component before redistributing it.
+
+## Contributing
+
+Open a pull request against `main`. The owner merges after the branch is
+up to date, conversations are resolved and the required `check` job passes.
+Verify the separate push check on the merged commit before starting dependent work.

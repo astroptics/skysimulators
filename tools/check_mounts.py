@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler
 import json
+import os
 import socket
 import time
 from pathlib import Path
@@ -35,8 +36,14 @@ def command(root, *args):
             yield line.split()[-1]
         finally:
             if process.poll() is None:
-                process.send_signal(signal.SIGINT)
-                process.wait(timeout=8)
+                # Model Ctrl-C for the isolated terminal group. On Linux npm
+                # can run the server behind an intermediate shell.
+                try:
+                    os.killpg(process.pid, signal.SIGINT)
+                    process.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    raise
         port = urlsplit(line.split()[-1]).port
         for _ in range(40):
             with socket.socket() as probe:
