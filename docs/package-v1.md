@@ -12,8 +12,13 @@ app at its normal route. Focused mode intentionally omits other routes.
 All servers bind to loopback. Use `--port 8000` for a stable origin or
 `--port 0` for a free port. Ctrl+C shuts the server down.
 
-Only development pages poll for edits. They reload in place after changes to
-an app or its reviewed identity. Repair build errors and the next successful
+Development pages reload in place after changes to an app or its reviewed
+identity. Directory notifications trigger a shared check for all tabs of the
+affected app. A periodic scan catches missed events, including on mounted
+filesystems. If watching stops, scans continue while pages are open.
+Preview and static builds contain no refresh client.
+
+Repair build errors and the next successful
 edit reloads the page. Restart for changes to suite tools, registration or
 options. Run `npm run build:native` after changing native inputs. The
 [viewer guide](../apps/meteorshower/CONTRIBUTING.md#verifying-the-viewer)
