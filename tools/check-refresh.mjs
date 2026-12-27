@@ -1,6 +1,6 @@
 // Run only in the disposable copy created by check_mounts.py.
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { openViewerSession } from '../apps/meteorshower/tools/browser/session.mjs';
 
 assert(!existsSync('.git') && process.env.SKY_EDIT_FIXTURE === process.cwd());
@@ -20,7 +20,10 @@ try {
   await waitFor('!!document.querySelector("#language")');
   edit('apps/home/home/index.html', text => text.replace('<body>', '<body data-test="template">'));
   await waitFor('document.body?.dataset.test === "template"');
-  edit('apps/home/home/home.css', text => text + '\n:root { --test-property: 902; }');
+  const style = 'apps/home/home/home.css';
+  saved.set(style, readFileSync(style, 'utf8'));
+  writeFileSync(style + '.tmp', saved.get(style) + '\n:root { --test-property: 902; }');
+  renameSync(style + '.tmp', style);
   await waitFor('getComputedStyle(document.documentElement).getPropertyValue("--test-property").trim() === "902"');
   assert.equal(await evaluate('location.search + location.hash'), '?local=1#home');
   const template = 'apps/home/home/about.json';
@@ -34,6 +37,23 @@ try {
   await waitFor('window.reloadedApp === true');
   await waitFor(appReady);
   assert(await evaluate('location.search === "?local=2" && location.hash.includes("leonids-2001")'));
+  // Breaking a shared identity must invalidate both consumers, even across tabs.
+  const other = await openViewerSession(site);
+  try {
+    await other.send('Page.navigate', {url: site.href});
+    await other.waitFor('!!document.querySelector("#language")');
+    const icon = 'packages/identity/meteorshower/mark.svg';
+    edit(icon, text => text + '\n');
+    const failed = 'document.querySelector("pre")?.textContent.includes("identity review")';
+    await Promise.all([waitFor(failed), other.waitFor(failed)]);
+    // A background tab can reload HTML but Chrome may suspend animation
+    // frames. Foreground the viewer before waiting for its first sky frame.
+    await send('Page.bringToFront');
+    writeFileSync(icon, saved.get(icon));
+    await Promise.all([waitFor(appReady), other.waitFor('!!document.querySelector("#language")')]);
+  } finally {
+    await other.close();
+  }
   console.log('Template, style, broken input, repair and viewer reload preserved routes.');
 } finally {
   for (const [name, data] of saved) writeFileSync(name, data);

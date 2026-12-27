@@ -40,9 +40,20 @@ Run these commands from the suite root. App guides describe targeted checks.
 
 See the [contributor guide](AGENTS.md), [work guide](docs/work/README.md),
 [identity protocol](docs/identity.md) and [independent hosting guide](docs/package-v1.md).
-Preserve the [Meteor software license](apps/meteorshower/LICENSE),
-[asset terms](apps/meteorshower/ASSETS.md) and [home provenance](apps/home/ASSETS.md).
-Review the rights for each component before redistributing it.
+
+## License and assets
+
+Original Sky Simulators software, including the homepage, simulators and
+shared build and test tools, is licensed under [GNU AGPL version 3 only](LICENSE).
+Third-party software keeps its own notices and licenses. The software
+license does not cover the project marks, artwork, fonts or scientific data.
+
+The [Meteor asset inventory](apps/meteorshower/ASSETS.md) and
+[home provenance](apps/home/ASSETS.md) describe those separate terms.
+The bundled viewer includes ESA data for **noncommercial use only**.
+Keep credits, notices and source materials with their components. Follow
+the [source and distribution instructions](docs/package-v1.md#independent-hosting)
+before hosting a copy.
 
 ## Contributing
 

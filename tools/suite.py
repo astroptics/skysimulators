@@ -1,33 +1,22 @@
 """Local Sky Simulators commands. Only serve bytes emitted by a registered app."""
 
 import argparse
+from contextlib import nullcontext
 from hashlib import sha256
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import json
 from pathlib import Path
 import re
-from threading import Lock
+import signal
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from check_identity import FAMILY, reviews
+from dev_refresh import Changes, SCRIPT
 from suite_build import HOME, OUTPUT, TYPES, build, build_app, catalogue, read_output
-from suite_routes import APPS, HOME_ASSETS, MENU, SUITE, select, validate_base, validate_origin
+from suite_routes import APPS, HOME_ASSETS, MENU, select, validate_base, validate_origin
 
-FAMILY = SUITE / 'packages/identity'
 ERRORS = (ValueError, OSError, TypeError, KeyError, IndexError)
-POLL = """<script>
-(() => {
-  const check = async () => {
-    try {
-      const response = await fetch('ENDPOINT', {cache:'no-store'});
-      if (response.ok && await response.text() !== 'GENERATION') return location.reload();
-    } catch { /* Retry after a server restart. */ }
-    setTimeout(check, 850);
-  };
-  setTimeout(check, 850);
-})();
-</script>"""
 
 
 def signature(app):
@@ -35,7 +24,7 @@ def signature(app):
     names = [app.identity]
     if app == HOME:
         names.extend(a.identity for a in catalogue())
-    locks = json.loads((FAMILY / 'review.json').read_bytes())
+    locks = reviews(FAMILY)
     records = [locks.get(name) for name in names]
     for folder in [app.root, *(FAMILY / name for name in names)]:
         if folder.resolve() != folder or not folder.is_dir():
@@ -45,7 +34,7 @@ def signature(app):
                 raise ValueError(f'Unexpected source link {path}')
             if path.is_file() and '__pycache__' not in path.parts:
                 info = path.stat()
-                records.append((str(path), info.st_mtime_ns, info.st_size, info.st_ino))
+                records.append((str(path), info.st_mtime_ns, info.st_ctime_ns, info.st_size, info.st_ino))
     return sha256(repr(records).encode()).digest()
 
 
@@ -53,7 +42,7 @@ class Development:
     def __init__(self, base, scope):
         self.base, self.scope = base, scope
         self.cache = {}
-        self.lock = Lock()
+        self.changes = Changes()
 
     def app_for(self, key):
         if self.scope:
@@ -67,8 +56,14 @@ class Development:
             return app
         return None
 
-    def refresh(self, app):
-        with self.lock:
+    def refresh(self, app, generation=None):
+        with self.changes.signal:
+            if generation is not None:
+                if app not in self.cache:
+                    return None
+                if not self.changes.wait(app.slug, lambda: self.cache[app][1] != generation):
+                    return self.cache[app]
+            self.changes.checked(app.slug)
             try:
                 if not self.scope and app != HOME and app not in catalogue():
                     raise ValueError(f'{app.slug} is no longer listed. Use --app {app.slug} to develop it.')
@@ -92,22 +87,20 @@ class Development:
         return self.cache[app]
 
     def get(self, key):
-        poll = key.startswith('__refresh/')
-        if poll:
-            app = select(key.split('/', 1)[1])
-            if app not in self.cache:
-                return 200, 'text/plain', b'restart'
-        else:
-            app = self.app_for(key)
+        if key.startswith('__refresh/'):
+            slug, _, generation = key.removeprefix('__refresh/').partition('/')
+            if not re.fullmatch('[0-9a-f]{32}', generation) or (self.scope and slug != self.scope):
+                return None
+            record = self.refresh(select(slug), generation)
+            return 200, 'text/plain', record[1].encode() if record else b'restart'
+        app = self.app_for(key)
         if app is None:
             return None
-        if poll or key.endswith('.html') or key == MENU or app not in self.cache:
+        if key.endswith('.html') or key == MENU or app not in self.cache:
             self.refresh(app)
         _, version, files, error = self.cache[app]
-        if poll:
-            return 200, 'text/plain', version.encode()
         if key.endswith('.html'):
-            script = POLL.replace('ENDPOINT', self.base + '__refresh/' + app.slug)
+            script = SCRIPT.replace('ENDPOINT', self.base + '__refresh/' + app.slug)
             script = script.replace('GENERATION', version).encode()
             if error and key == app.relative + 'index.html':
                 return 503, TYPES['.html'], b'<pre>' + escape(error).encode() + b'</pre>' + script
@@ -171,17 +164,20 @@ class Server(ThreadingHTTPServer):
 def serve(mode, port, base, scope):
     if mode == 'preview':
         base, scope, files = read_output(OUTPUT)
+        watcher = nullcontext()
 
         def get_file(key):
             if key in files:
                 return 200, TYPES[Path(key).suffix], files[key]
     else:
-        get_file = Development(base, scope).get
+        live = Development(base, scope)
+        get_file = live.get
+        watcher = live.changes.watch(scope)
     try:
         server = Server(('127.0.0.1', port), Handler)
     except OSError as error:
         raise ValueError(f'Cannot use port {port}. Try --port 0. {error}') from error
-    with server:
+    with server, watcher:
         server.base = base
         server.get_file = get_file
         mount = select(scope or 'home').mount(base)
@@ -189,7 +185,8 @@ def serve(mode, port, base, scope):
         try:
             server.serve_forever()
         except KeyboardInterrupt:
-            pass
+            # npm can forward the same terminal interrupt during child cleanup.
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
 def main():

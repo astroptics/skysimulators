@@ -21,6 +21,12 @@ class Portable(unittest.TestCase):
         override.start()
         self.addCleanup(override.stop)
 
+    def test_license_copies(self):
+        root = site.SUITE
+        license_text = (root / 'LICENSE').read_bytes()
+        for path in ('LICENSE', 'site/LICENSE'):
+            self.assertEqual((root / 'apps/meteorshower' / path).read_bytes(), license_text)
+
     def test_host_and_scope(self):
         for bad in ('//site', 'https://a/', 'file:///tmp', 'https://a:0', 'https://a:90000',
                     'https://a/path', 'https://x@a', 'http://.', 'https://a?x', 'https://a#x'):
