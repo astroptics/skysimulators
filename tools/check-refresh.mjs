@@ -46,6 +46,9 @@ try {
     edit(icon, text => text + '\n');
     const failed = 'document.querySelector("pre")?.textContent.includes("identity review")';
     await Promise.all([waitFor(failed), other.waitFor(failed)]);
+    // A background tab can reload HTML but Chrome may suspend animation
+    // frames. Foreground the viewer before waiting for its first sky frame.
+    await send('Page.bringToFront');
     writeFileSync(icon, saved.get(icon));
     await Promise.all([waitFor(appReady), other.waitFor('!!document.querySelector("#language")')]);
   } finally {
